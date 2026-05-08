@@ -180,7 +180,7 @@ export default function NeonatologyRegistration() {
     }
   };
 
-  // ----- Reusable field components -----
+  // ----- Reusable field components (use stable references) -----
   const Label = ({ children, required, icon: Icon }) => (
     <label className="flex items-center gap-2 mb-2 text-sm font-medium text-slate-700">
       {Icon && <Icon size={15} className={`text-${current.color}-500`} />}
@@ -194,41 +194,6 @@ export default function NeonatologyRegistration() {
       <AlertCircle size={13} /> <span>{msg}</span>
     </div>
   ) : null;
-
-  const Input = ({ value, onChange, placeholder, type = "text", error }) => (
-    <input
-      type={type}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      className={`w-full px-4 py-3 bg-white border-2 rounded-xl outline-none transition-all
-        ${error ? "border-rose-300 focus:border-rose-500 focus:ring-4 focus:ring-rose-100"
-          : `border-slate-200 ${current.ring} focus:ring-4 focus:ring-${current.color}-100`}
-        text-slate-800 placeholder:text-slate-400`}
-      style={{ fontFamily: "'Outfit', sans-serif" }}
-    />
-  );
-
-  const Select = ({ value, onChange, options, placeholder, error }) => (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className={`w-full px-4 py-3 bg-white border-2 rounded-xl outline-none transition-all appearance-none cursor-pointer
-        ${error ? "border-rose-300 focus:border-rose-500 focus:ring-4 focus:ring-rose-100"
-          : `border-slate-200 ${current.ring} focus:ring-4 focus:ring-${current.color}-100`}
-        ${value ? "text-slate-800" : "text-slate-400"}`}
-      style={{
-        fontFamily: "'Outfit', sans-serif",
-        backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E")`,
-        backgroundRepeat: "no-repeat",
-        backgroundPosition: "right 1rem center",
-        paddingRight: "2.5rem",
-      }}
-    >
-      <option value="">{placeholder}</option>
-      {options.map(opt => <option key={opt} value={opt}>{opt}</option>)}
-    </select>
-  );
 
   const RadioCards = ({ value, onChange, options, error }) => (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -285,6 +250,25 @@ export default function NeonatologyRegistration() {
       })}
     </div>
   );
+
+  // Inline classes for inputs and selects (avoid component re-creation issues)
+  const inputBaseClass = (error) => `w-full px-4 py-3 bg-white border-2 rounded-xl outline-none transition-all
+    ${error ? "border-rose-300 focus:border-rose-500 focus:ring-4 focus:ring-rose-100"
+      : `border-slate-200 ${current.ring} focus:ring-4 focus:ring-${current.color}-100`}
+    text-slate-800 placeholder:text-slate-400`;
+
+  const selectBaseClass = (error, hasValue) => `w-full px-4 py-3 bg-white border-2 rounded-xl outline-none transition-all appearance-none cursor-pointer
+    ${error ? "border-rose-300 focus:border-rose-500 focus:ring-4 focus:ring-rose-100"
+      : `border-slate-200 ${current.ring} focus:ring-4 focus:ring-${current.color}-100`}
+    ${hasValue ? "text-slate-800" : "text-slate-400"}`;
+
+  const selectStyle = {
+    fontFamily: "'Outfit', sans-serif",
+    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E")`,
+    backgroundRepeat: "no-repeat",
+    backgroundPosition: "right 1rem center",
+    paddingRight: "2.5rem",
+  };
 
   // ----- Success Screen -----
   if (submitted) {
@@ -469,16 +453,28 @@ export default function NeonatologyRegistration() {
               <>
                 <div>
                   <Label required icon={User}>Full Name (English)</Label>
-                  <Input value={data.fullName} onChange={v => update("fullName", v)}
-                         placeholder="Dr. Ahmed Mohammed Al-Sayed" error={errors.fullName} />
+                  <input
+                    type="text"
+                    value={data.fullName}
+                    onChange={(e) => update("fullName", e.target.value)}
+                    placeholder="Dr. Ahmed Mohammed Al-Sayed"
+                    className={inputBaseClass(errors.fullName)}
+                    style={{ fontFamily: "'Outfit', sans-serif" }}
+                  />
                   <Err msg={errors.fullName} />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
                     <Label required icon={Mail}>Email Address</Label>
-                    <Input type="email" value={data.email} onChange={v => update("email", v)}
-                           placeholder="doctor@example.com" error={errors.email} />
+                    <input
+                      type="email"
+                      value={data.email}
+                      onChange={(e) => update("email", e.target.value)}
+                      placeholder="doctor@example.com"
+                      className={inputBaseClass(errors.email)}
+                      style={{ fontFamily: "'Outfit', sans-serif" }}
+                    />
                     <Err msg={errors.email} />
                   </div>
                   <div>
@@ -532,24 +528,41 @@ export default function NeonatologyRegistration() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
                     <Label required icon={Globe}>Country of Residence</Label>
-                    <Select value={data.country} onChange={v => update("country", v)}
-                            placeholder="Select country"
-                            options={["Saudi Arabia", "United Arab Emirates", "Kuwait", "Qatar", "Bahrain", "Oman", "Egypt", "Jordan", "Iraq", "Yemen", "Sudan", "Other"]}
-                            error={errors.country} />
+                    <select
+                      value={data.country}
+                      onChange={(e) => update("country", e.target.value)}
+                      className={selectBaseClass(errors.country, data.country)}
+                      style={selectStyle}
+                    >
+                      <option value="">Select country</option>
+                      {["Saudi Arabia", "United Arab Emirates", "Kuwait", "Qatar", "Bahrain", "Oman", "Egypt", "Jordan", "Iraq", "Yemen", "Sudan", "Other"].map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                    </select>
                     <Err msg={errors.country} />
                   </div>
                   <div>
                     <Label required icon={MapPin}>City</Label>
-                    <Input value={data.city} onChange={v => update("city", v)}
-                           placeholder="Riyadh, Dubai, Cairo..." error={errors.city} />
+                    <input
+                      type="text"
+                      value={data.city}
+                      onChange={(e) => update("city", e.target.value)}
+                      placeholder="Riyadh, Dubai, Cairo..."
+                      className={inputBaseClass(errors.city)}
+                      style={{ fontFamily: "'Outfit', sans-serif" }}
+                    />
                     <Err msg={errors.city} />
                   </div>
                 </div>
 
                 <div>
                   <Label required icon={Heart}>Nationality</Label>
-                  <Input value={data.nationality} onChange={v => update("nationality", v)}
-                         placeholder="Saudi, Emirati, Egyptian..." error={errors.nationality} />
+                  <input
+                    type="text"
+                    value={data.nationality}
+                    onChange={(e) => update("nationality", e.target.value)}
+                    placeholder="Saudi, Emirati, Egyptian..."
+                    className={inputBaseClass(errors.nationality)}
+                    style={{ fontFamily: "'Outfit', sans-serif" }}
+                  />
                   <Err msg={errors.nationality} />
                 </div>
               </>
@@ -571,26 +584,42 @@ export default function NeonatologyRegistration() {
 
                 <div>
                   <Label required icon={Award}>Current level of training</Label>
-                  <Select value={data.trainingLevel} onChange={v => update("trainingLevel", v)}
-                          placeholder="Select training level"
-                          options={["Neonatology Fellow – Year 1", "Neonatology Fellow – Year 2", "Neonatology Fellow – Year 3", "Specialist", "Senior Specialist", "Consultant", "Other"]}
-                          error={errors.trainingLevel} />
+                  <select
+                    value={data.trainingLevel}
+                    onChange={(e) => update("trainingLevel", e.target.value)}
+                    className={selectBaseClass(errors.trainingLevel, data.trainingLevel)}
+                    style={selectStyle}
+                  >
+                    <option value="">Select training level</option>
+                    {["Neonatology Fellow – Year 1", "Neonatology Fellow – Year 2", "Neonatology Fellow – Year 3", "Specialist", "Senior Specialist", "Consultant", "Other"].map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                  </select>
                   <Err msg={errors.trainingLevel} />
                 </div>
 
                 <div>
                   <Label required icon={Building2}>Training Program / Hospital</Label>
-                  <Input value={data.program} onChange={v => update("program", v)}
-                         placeholder="King Faisal Specialist Hospital..." error={errors.program} />
+                  <input
+                    type="text"
+                    value={data.program}
+                    onChange={(e) => update("program", e.target.value)}
+                    placeholder="King Faisal Specialist Hospital..."
+                    className={inputBaseClass(errors.program)}
+                    style={{ fontFamily: "'Outfit', sans-serif" }}
+                  />
                   <Err msg={errors.program} />
                 </div>
 
                 <div>
                   <Label required icon={Stethoscope}>NICU Experience</Label>
-                  <Select value={data.nicuYears} onChange={v => update("nicuYears", v)}
-                          placeholder="Years of experience"
-                          options={["Less than 6 months", "6 – 12 months", "1 – 2 years", "3 – 5 years", "More than 5 years"]}
-                          error={errors.nicuYears} />
+                  <select
+                    value={data.nicuYears}
+                    onChange={(e) => update("nicuYears", e.target.value)}
+                    className={selectBaseClass(errors.nicuYears, data.nicuYears)}
+                    style={selectStyle}
+                  >
+                    <option value="">Years of experience</option>
+                    {["Less than 6 months", "6 – 12 months", "1 – 2 years", "3 – 5 years", "More than 5 years"].map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                  </select>
                   <Err msg={errors.nicuYears} />
                 </div>
               </>
@@ -613,14 +642,25 @@ export default function NeonatologyRegistration() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
                     <Label icon={Calendar}>Expected Exam Date</Label>
-                    <Input type="date" value={data.examDate} onChange={v => update("examDate", v)} placeholder="" />
+                    <input
+                      type="date"
+                      value={data.examDate}
+                      onChange={(e) => update("examDate", e.target.value)}
+                      className={inputBaseClass(false)}
+                      style={{ fontFamily: "'Outfit', sans-serif" }}
+                    />
                   </div>
                   <div>
                     <Label required icon={Calendar}>When are you sitting it?</Label>
-                    <Select value={data.examWhen} onChange={v => update("examWhen", v)}
-                            placeholder="Select timeline"
-                            options={["Within 3 months", "Within 6 months", "Within 1 year", "More than 1 year", "Not sure yet"]}
-                            error={errors.examWhen} />
+                    <select
+                      value={data.examWhen}
+                      onChange={(e) => update("examWhen", e.target.value)}
+                      className={selectBaseClass(errors.examWhen, data.examWhen)}
+                      style={selectStyle}
+                    >
+                      <option value="">Select timeline</option>
+                      {["Within 3 months", "Within 6 months", "Within 1 year", "More than 1 year", "Not sure yet"].map(opt => <option key={opt} value={opt}>{opt}</option>)}
+                    </select>
                     <Err msg={errors.examWhen} />
                   </div>
                 </div>
