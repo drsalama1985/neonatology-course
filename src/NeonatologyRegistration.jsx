@@ -484,7 +484,7 @@ export default function NeonatologyRegistration() {
                   <div>
                     <Label required icon={Phone}>WhatsApp Number</Label>
                     <div className="flex gap-2">
-<select
+                      <select
                         value={data.countryCode}
                         onChange={(e) => update("countryCode", e.target.value)}
                         className={`px-3 py-3 bg-white border-2 border-slate-200 rounded-xl outline-none transition-all cursor-pointer text-sm font-medium text-slate-700 ${current.ring} focus:ring-4 focus:ring-${current.color}-100`}
@@ -514,7 +514,6 @@ export default function NeonatologyRegistration() {
                         <option value="+44">🇬🇧 +44</option>
                         <option value="+1">🇺🇸 +1</option>
                       </select>
-                      </div>
                       <input
                         type="tel"
                         value={data.phone}
