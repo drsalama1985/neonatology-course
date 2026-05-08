@@ -15,6 +15,7 @@ export default function NeonatologyRegistration() {
   const [data, setData] = useState({
     fullName: "",
     phone: "",
+    countryCode: "+966",
     email: "",
     country: "",
     city: "",
@@ -321,7 +322,7 @@ export default function NeonatologyRegistration() {
               <div className="space-y-3 text-sm">
                 <SummaryRow icon={User} label="Candidate" value={data.fullName} />
                 <SummaryRow icon={Mail} label="Email" value={data.email} />
-                <SummaryRow icon={Phone} label="WhatsApp" value={`+966 ${data.phone}`} />
+                <SummaryRow icon={Phone} label="WhatsApp" value={`${data.countryCode} ${data.phone}`} />
                 <SummaryRow icon={GraduationCap} label="Level" value={data.trainingLevel} />
                 <SummaryRow icon={Award} label="Target Exams" value={data.targetExams.join(", ")} />
                 <SummaryRow icon={Calendar} label="Exam Timeline" value={data.examWhen} />
@@ -483,8 +484,36 @@ export default function NeonatologyRegistration() {
                   <div>
                     <Label required icon={Phone}>WhatsApp Number</Label>
                     <div className="flex gap-2">
-                      <div className="flex items-center px-3 bg-slate-100 border-2 border-slate-200 rounded-xl text-slate-700 font-medium text-sm">
-                        🇸🇦 +966
+<select
+                        value={data.countryCode}
+                        onChange={(e) => update("countryCode", e.target.value)}
+                        className={`px-3 py-3 bg-white border-2 border-slate-200 rounded-xl outline-none transition-all cursor-pointer text-sm font-medium text-slate-700 ${current.ring} focus:ring-4 focus:ring-${current.color}-100`}
+                        style={{ fontFamily: "'Outfit', sans-serif", maxWidth: "120px" }}
+                      >
+                        <option value="+966">🇸🇦 +966</option>
+                        <option value="+971">🇦🇪 +971</option>
+                        <option value="+965">🇰🇼 +965</option>
+                        <option value="+974">🇶🇦 +974</option>
+                        <option value="+973">🇧🇭 +973</option>
+                        <option value="+968">🇴🇲 +968</option>
+                        <option value="+20">🇪🇬 +20</option>
+                        <option value="+962">🇯🇴 +962</option>
+                        <option value="+964">🇮🇶 +964</option>
+                        <option value="+967">🇾🇪 +967</option>
+                        <option value="+249">🇸🇩 +249</option>
+                        <option value="+961">🇱🇧 +961</option>
+                        <option value="+963">🇸🇾 +963</option>
+                        <option value="+970">🇵🇸 +970</option>
+                        <option value="+212">🇲🇦 +212</option>
+                        <option value="+216">🇹🇳 +216</option>
+                        <option value="+213">🇩🇿 +213</option>
+                        <option value="+218">🇱🇾 +218</option>
+                        <option value="+92">🇵🇰 +92</option>
+                        <option value="+91">🇮🇳 +91</option>
+                        <option value="+90">🇹🇷 +90</option>
+                        <option value="+44">🇬🇧 +44</option>
+                        <option value="+1">🇺🇸 +1</option>
+                      </select>
                       </div>
                       <input
                         type="tel"
